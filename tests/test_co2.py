@@ -1,21 +1,32 @@
+import unittest
 from simulation.co2 import CO2System
 
-co2 = CO2System()
+class TestCO2System(unittest.TestCase):
 
-print("NORMAL CONDITION")
+    def test_normal_update(self):
+        co2 = CO2System()
+        result = co2.update()
 
-result = co2.update()
-print(result)
+        self.assertEqual(result["co2_level"], 4.8)
+        self.assertEqual(result["status"], "NORMAL")
 
+    def test_scrubber_failure(self):
+        co2 = CO2System()
+        result = co2.update(scrubber_available=False)
 
-print("\nPOWER FAILURE CONDITION")
+        self.assertEqual(result["co2_level"], 5.8)
 
-result = co2.update(power_available=False)
-print(result)
+    def test_power_failure(self):
+        co2 = CO2System()
+        result = co2.update(power_available=False)
 
+        self.assertEqual(result["co2_level"], 5.8)
 
-print("\nCONTINUOUS POWER FAILURE")
+    def test_multiple_hours(self):
+        co2 = CO2System()
+        result = co2.update(hours=2)
 
-for i in range(10):
-    result = co2.update(power_available=False)
-    print(result)
+        self.assertEqual(result["co2_level"], 4.6)
+
+if __name__ == "__main__":
+    unittest.main()

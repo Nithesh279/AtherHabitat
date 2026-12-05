@@ -1,41 +1,47 @@
+import unittest
 from simulation.module_health import ModuleHealth
 
-health = ModuleHealth()
+class TestModuleHealth(unittest.TestCase):
 
-print("NORMAL CONDITION")
+    def test_normal_status(self):
+        health = ModuleHealth()
 
-result = health.update({
-    "oxygen": "NORMAL",
-    "co2": "NORMAL",
-    "water": "NORMAL",
-    "power": "NORMAL",
-    "temperature": "NORMAL"
-})
+        result = health.update({
+            "oxygen": "NORMAL",
+            "co2": "NORMAL"
+        })
 
-print(result)
+        self.assertEqual(result["overall_status"], "NORMAL")
 
+    def test_critical_status(self):
+        health = ModuleHealth()
 
-print("\nWARNING CONDITION")
+        result = health.update({
+            "oxygen": "CRITICAL"
+        })
 
-result = health.update({
-    "oxygen": "NORMAL",
-    "co2": "WARNING",
-    "water": "NORMAL",
-    "power": "NORMAL",
-    "temperature": "NORMAL"
-})
+        self.assertEqual(result["overall_status"], "CRITICAL")
 
-print(result)
+    def test_warning_status(self):
+        health = ModuleHealth()
 
+        result = health.update({
+            "water": "WARNING"
+        })
 
-print("\nCRITICAL CONDITION")
+        self.assertEqual(result["overall_status"], "WARNING")
 
-result = health.update({
-    "oxygen": "NORMAL",
-    "co2": "CRITICAL",
-    "water": "NORMAL",
-    "power": "NORMAL",
-    "temperature": "NORMAL"
-})
+    def test_module_update(self):
+        health = ModuleHealth()
 
-print(result)
+        result = health.update({
+            "power": "CRITICAL"
+        })
+
+        self.assertEqual(
+            result["module_health"]["power"],
+            "CRITICAL"
+        )
+
+if __name__ == "__main__":
+    unittest.main()

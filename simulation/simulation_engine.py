@@ -11,14 +11,14 @@ class SimulationEngine:
 
     def __init__(self):
 
-        # Initialize all simulation systems
+        # Initialize life-support systems
         self.oxygen = OxygenSystem()
         self.co2 = CO2System()
         self.water = WaterSystem()
         self.power = PowerSystem()
         self.temperature = TemperatureSystem()
 
-        # Initialize monitoring and emergency systems
+        # Initialize monitoring systems
         self.health = ModuleHealth()
         self.emergency = EmergencyCoordinator()
 
@@ -31,50 +31,50 @@ class SimulationEngine:
         water_leak_rate=0.0,
         generation_available=True,
         co2_scrubber_available=True,
-    temperature_control_available=True
+        temperature_control_available=True
     ):
 
-        # Determine whether stored energy is available
+        # Check available power
         power_available = (
             self.power.battery_level > 0
             or generation_available
         )
 
-        # Update oxygen system
+        # Update oxygen
         oxygen_result = self.oxygen.update(
             hours=hours,
             leak_rate=oxygen_leak_rate,
             power_available=power_available
         )
 
-        # Update CO2 system
+        # Update CO2
         co2_result = self.co2.update(
             hours=hours,
             power_available=power_available,
             scrubber_available=co2_scrubber_available
         )
 
-        # Update water system
+        # Update water
         water_result = self.water.update(
             hours=hours,
             leak_rate=water_leak_rate,
             power_available=power_available
         )
 
-        # Update power system
+        # Update power
         power_result = self.power.update(
             hours=hours,
             generation_available=generation_available
         )
 
-        # Update temperature system
+        # Update temperature
         temperature_result = self.temperature.update(
-    hours=hours,
-    power_available=power_available,
-    control_available=temperature_control_available
-)
+            hours=hours,
+            power_available=power_available,
+            control_available=temperature_control_available
+        )
 
-        # Collect individual system statuses
+        # Collect system statuses
         system_status = {
             "oxygen": oxygen_result["status"],
             "co2": co2_result["status"],
@@ -83,16 +83,19 @@ class SimulationEngine:
             "temperature": temperature_result["status"]
         }
 
-        # Monitor overall module health
+        # Update module health
         health_result = self.health.update(system_status)
 
-        # Evaluate emergency conditions
+        # Evaluate emergencies
         emergency_result = self.emergency.evaluate(system_status)
+
+        # Evaluate recovery
+        recovery_result = self.emergency.recover(system_status)
 
         # Update simulation time
         self.simulation_time += hours
 
-        # Return complete simulation results
+        # Return simulation results
         return {
             "simulation_time": self.simulation_time,
 
@@ -106,5 +109,7 @@ class SimulationEngine:
 
             "module_health": health_result,
 
-            "emergency": emergency_result
+            "emergency": emergency_result,
+
+            "recovery": recovery_result
         }

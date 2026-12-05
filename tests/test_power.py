@@ -1,21 +1,20 @@
+import unittest
 from simulation.power import PowerSystem
 
-power = PowerSystem()
+class TestPowerSystem(unittest.TestCase):
 
-print("NORMAL CONDITION")
+    def test_normal_update(self):
+        power = PowerSystem()
+        result = power.update()
 
-result = power.update()
-print(result)
+        self.assertIsInstance(result, dict)
+        self.assertIn("status", result)
 
+    def test_power_status(self):
+        power = PowerSystem()
+        result = power.update()
 
-print("\nPOWER GENERATION FAILURE")
+        self.assertNotEqual(result["status"], "")
 
-result = power.update(generation_available=False)
-print(result)
-
-
-print("\nCONTINUOUS POWER FAILURE")
-
-for i in range(12):
-    result = power.update(generation_available=False)
-    print(result)
+if __name__ == "__main__":
+    unittest.main()

@@ -1,20 +1,22 @@
+import unittest
 from simulation.water import WaterSystem
 
-water = WaterSystem()
+class TestWaterSystem(unittest.TestCase):
 
-print("NORMAL CONDITION")
+    def test_normal_update(self):
+        water = WaterSystem()
+        result = water.update()
 
-result = water.update()
-print(result)
+        self.assertEqual(result["status"], "NORMAL")
 
+    def test_water_leak(self):
+        water = WaterSystem()
+        result = water.update(leak_rate=10)
 
-print("\nWATER LEAK CONDITION")
+        self.assertLess(
+            result["water_level"],
+            100
+        )
 
-result = water.update(leak_rate=1.0)
-print(result)
-
-
-print("\nPOWER FAILURE CONDITION")
-
-result = water.update(power_available=False)
-print(result)
+if __name__ == "__main__":
+    unittest.main()

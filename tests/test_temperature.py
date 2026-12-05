@@ -1,21 +1,20 @@
+import unittest
 from simulation.temperature import TemperatureSystem
 
-temperature = TemperatureSystem()
+class TestTemperatureSystem(unittest.TestCase):
 
-print("NORMAL CONDITION")
+    def test_normal_update(self):
+        temperature = TemperatureSystem()
+        result = temperature.update()
 
-result = temperature.update()
-print(result)
+        self.assertIsInstance(result, dict)
+        self.assertIn("status", result)
 
+    def test_temperature_status(self):
+        temperature = TemperatureSystem()
+        result = temperature.update()
 
-print("\nPOWER FAILURE CONDITION")
+        self.assertNotEqual(result["status"], "")
 
-result = temperature.update(power_available=False)
-print(result)
-
-
-print("\nCONTINUOUS POWER FAILURE")
-
-for i in range(15):
-    result = temperature.update(power_available=False)
-    print(result)
+if __name__ == "__main__":
+    unittest.main()
